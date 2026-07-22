@@ -1,0 +1,22 @@
+=== TOMORROW'S SESSION ===
+
+QUICK FIXES (do first, ~5 min total)
+[ ] #include <vector>
+[ ] insert(std::string &word) -> insert(const std::string &word)
+[ ] fix signed/unsigned compare in displayTopXWords (limit vs .size())
+
+MAIN AGENDA (from main() comments)
+[ ] 1. Load words from a .txt file
+[ ] 2. Create input field that calls autoComplete on every keypress
+[ ] 3. Add speed metrics using <chrono>
+      Query: "pre"
+      Time: 4 µs
+      Nodes visited: 23
+      Words found: 8
+[ ] 4. Fix up UI
+
+LATER / REFACTOR BACKLOG (not urgent, revisit after features work)
+[ ] Deduplicate tree-walk logic shared by search / prefix / autoComplete
+[ ] Split findAllWords into: find node for prefix, then separate collectWords DFS
+[ ] Decide on ownership: add destructor + disable copy, OR switch children to unique_ptr
+[ ] Implement remove() (harder: needs to prune dead-end ancestor nodes)

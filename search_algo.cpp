@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -27,7 +28,8 @@ private:
 public:
   Trie() { root = new Trie_node; }
   // insert
-  void insert(std::string &word) {
+  void insert(const std::string &word) {
+
     Trie_node *cur = root;
     for (const auto &c : word) {
       int idx = c - 'a';
@@ -131,6 +133,34 @@ void displayTopXWords(SearchResults searchResults, int limit) {
   }
 }
 
+// ===== display UI ========
+void displayUi() {
+  std::string searchQuery;
+  std::cout << "Search    " << "[";
+  std::cin >> searchQuery;
+}
+
+// ==== loadwords ====
+void loadWords(Trie &trie, const std::string &fileName) {
+  std::ifstream file(fileName);
+
+  if (!file.is_open()) {
+    std::cerr << "Filed to open file: " << fileName << '\n';
+    return;
+  }
+
+  std::string word;
+
+  while (std::getline(file, word)) {
+    if (!word.empty() && word.back() == '\r') {
+      word.pop_back();
+    }
+    if (!word.empty()) {
+      trie.insert(word);
+    }
+  }
+}
+
 int main() {
 
   // Agenda
@@ -142,17 +172,13 @@ int main() {
   // Nodes visited: 23
   // Words found: 8
   // 4. fix up UI
-  std::vector<std::string> words = {"apple", "bad", "cat",     "are",
-                                    "an",    "and", "children"};
 
   Trie trie;
-
-  for (auto &word : words) {
-    trie.insert(word);
-  }
-
+  loadWords(trie, "words_alpha.txt");
   SearchResults test = trie.autoComplete("c");
   displayTopXWords(test, 10);
 
   std::cout << "Nodes visited: " << test.nodesVisited;
+
+  // ========= new code
 }
