@@ -1,3 +1,4 @@
+#include <chrono>
 #include <cstddef>
 #include <fstream>
 #include <iostream>
@@ -6,7 +7,9 @@
 struct SearchResults {
   std::vector<std::string> words;
   int nodesVisited;
+  std::chrono::milliseconds searchTime;
 };
+
 // goal make an auto complete using a hand rolled trie.
 
 // Trie node Class
@@ -117,8 +120,13 @@ public:
   SearchResults autoComplete(std::string start) {
     std::vector<std::string> wordsFound;
     int nodeCount{};
+    auto startTime = std::chrono::steady_clock::now();
     findAllWords(start, wordsFound, nodeCount);
-    return {wordsFound, nodeCount};
+    auto endTime = std::chrono::steady_clock::now();
+    auto duration_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        endTime - startTime);
+
+    return {wordsFound, nodeCount, duration_ms};
   }
 };
 
@@ -164,21 +172,17 @@ void loadWords(Trie &trie, const std::string &fileName) {
 int main() {
 
   // Agenda
-  // 1. load in the words from txt file
-  // 2. create input field that uses autoComplete method on every press
-  // 3. add speed metrics using chrono
-  //  Query: "pre"
-  // Time: 4 µs
-  // Nodes visited: 23
-  // Words found: 8
-  // 4. fix up UI
+  // Make it so user input affect the search aglorithm, not hardcoded
 
   Trie trie;
   loadWords(trie, "words_alpha.txt");
   SearchResults test = trie.autoComplete("c");
   displayTopXWords(test, 10);
 
-  std::cout << "Nodes visited: " << test.nodesVisited;
+  std::cout << "Nodes visited: " << test.nodesVisited << '\n';
 
+  std::cout << "Words visited: " << test.words.size() << '\n';
+
+  std::cout << "Execution Time (ms): " << test.searchTime.count() << '\n';
   // ========= new code
 }
